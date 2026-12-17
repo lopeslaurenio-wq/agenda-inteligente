@@ -16,24 +16,25 @@ Aplicação web instalável (PWA) para agenda pessoal, cronograma, alarmes e int
 ## Publicação
 - Repositório: https://github.com/lopeslaurenio-wq/agenda-inteligente
 - Site: https://lopeslaurenio-wq.github.io/agenda-inteligente/
-- Deploy automático pelo GitHub Actions a cada push na branch main.
+- GitHub Pages publica diretamente da branch `gh-pages`, pasta raiz (`/`). Para atualizar o site, sincronize os arquivos estáticos da branch `main` para `gh-pages`.
+- O workflow `.github/workflows/pages.yml` permanece no repositório, mas não é a fonte ativa de publicação.
 
 ## Supabase
-Projeto separado: `yikrwqliyeipaimcdibx`, região São Paulo.
-A tabela `public.app_items` usa Row Level Security para restringir registros ao usuário autenticado. A tabela foi adicionada à publicação `supabase_realtime`.
-Configure em Authentication > URL Configuration o site URL e redirect URL:
-`https://lopeslaurenio-wq.github.io/agenda-inteligente/**`.
-Use somente a chave publicável/anon no frontend; nunca exponha `service_role`.
+Projeto separado: `yikrwqliyeipaimcdibx`, região São Paulo, status ACTIVE_HEALTHY.
+A tabela `public.app_items` usa Row Level Security e políticas para restringir leitura, inserção e atualização aos registros do próprio usuário autenticado. A tabela está na publicação `supabase_realtime`.
+O frontend usa somente a chave publicável. Nunca exponha `service_role`.
+A sincronização entre dispositivos exige login com o mesmo e-mail em cada aparelho e conexão à internet.
 
 ## Google Calendar
-A Google Calendar API precisa estar ativada no projeto Google Cloud. O OAuth Client ID usado no app é uma credencial pública de navegador; não colocar Client Secret no frontend.
-Configure a origem JavaScript autorizada:
-`https://lopeslaurenio-wq.github.io`.
-Mantenha o app em Testing e adicione a conta Google que fará o teste como test user. A autorização é concedida pelo próprio usuário no botão “Conectar Google”. O token OAuth atual permanece em memória da sessão do navegador e pode exigir reconexão após recarregar/expirar.
-A sincronização do calendário é acionada pelo usuário; não há sincronização bidirecional contínua em background nem tratamento automático de exclusões feitas diretamente no Google.
+- API Google Calendar habilitada no projeto Google Cloud.
+- OAuth Client ID de navegador configurado com a origem JavaScript `https://lopeslaurenio-wq.github.io`.
+- Aplicativo OAuth está em modo Testing e a conta autorizada como test user precisa concluir a autorização Google no próprio navegador.
+- O fluxo usa Google Identity Services token client; para esse fluxo de token no navegador, a origem JavaScript é usada e um redirect URI não é necessário.
+- A conexão ainda precisa ser concluída pelo titular da conta no desafio de segurança do Google. O app não cria, importa ou altera eventos até a autorização e ação do usuário.
+- A autorização vale durante a sessão do navegador e pode exigir reconexão após expirar/recarregar.
 
-## Limitações importantes
-- Alarmes e lembretes do navegador exigem que o app esteja aberto/ativo; navegadores e sistemas móveis podem suspender temporizadores. Não há garantia de disparo com o navegador fechado ou aparelho desligado.
-- A sincronização Supabase exige login no mesmo e-mail em cada aparelho. A sincronização local/nuvem depende de conexão de internet.
-- O app não é um aplicativo nativo e não oferece notificações push de servidor.
-- Recursos gratuitos estão sujeitos aos limites/cotas dos respectivos provedores.
+## Limitações conhecidas
+- Alarmes e lembretes dependem de o app estar aberto/ativo. Navegadores e sistemas móveis podem suspender temporizadores; não há garantia de disparo com o navegador fechado ou aparelho desligado.
+- O app não oferece notificações push de servidor nem alarme nativo em segundo plano.
+- A sincronização Google é iniciada pelo usuário; não é sincronização bidirecional contínua em background e exclusões feitas diretamente no Google não são propagadas automaticamente.
+- Recursos gratuitos estão sujeitos aos limites e cotas dos provedores.
