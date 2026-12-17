@@ -1,25 +1,39 @@
 # Agenda Inteligente
 
-Aplicação web instalável (PWA) para agenda, cronograma, alarmes, backup e integrações.
+Aplicação web instalável (PWA) para agenda pessoal, cronograma, alarmes e integração opcional com Google Calendar.
 
-## Recursos
-- Compromissos com data, horário, duração, categoria e lembretes.
-- Calendário mensal e visão de próximos compromissos.
+## Recursos disponíveis
+- Cadastro, edição e exclusão de compromissos, tarefas e alarmes.
+- Calendário mensal e lista de próximos compromissos.
 - Tarefas com prazo, prioridade e conclusão.
-- Alarmes e notificações no navegador (exigem página ativa).
-- Backup e restauração JSON.
-- Integração OAuth com Google Calendar: importar eventos e enviar compromissos.
-- Integração Supabase Auth por link mágico e sincronização manual com RLS.
-- PWA e cache offline básico.
-
-## Supabase
-O projeto Supabase separado é `yikrwqliyeipaimcdibx` na região São Paulo. A migração em `supabase/migrations/` cria `public.app_items` com Row Level Security. Configure Authentication > URL Configuration com o domínio de produção e Redirect URLs. Use apenas chave publicável/anon no navegador; nunca use `service_role`.
-
-## Google Calendar
-Ative Google Calendar API no Google Cloud, configure OAuth consent screen e crie credencial OAuth do tipo Web application. Adicione o domínio de produção em Authorized JavaScript origins. Cole o Client ID no app; não coloque Client Secret no navegador.
+- Alarmes locais e lembretes do navegador enquanto a página está ativa.
+- Backup e restauração em JSON.
+- Login Supabase por link mágico e sincronização manual/automática quando o usuário está autenticado.
+- Atualizações em tempo real via Supabase Realtime.
+- Google Calendar OAuth: importar eventos (incluindo eventos de dia inteiro) e criar/atualizar eventos enviados pelo app.
+- PWA instalável e cache offline básico.
 
 ## Publicação
-Site estático. Pode ser hospedado no Netlify ou GitHub Pages com HTTPS. `index.html` é o ponto de entrada.
+- Repositório: https://github.com/lopeslaurenio-wq/agenda-inteligente
+- Site: https://lopeslaurenio-wq.github.io/agenda-inteligente/
+- Deploy automático pelo GitHub Actions a cada push na branch main.
 
-## Limitações
-A sincronização Supabase desta versão é acionada manualmente e requer login por e-mail. Não há sincronização contínua/automática nem resolução de conflitos. Alarmes de navegador não são garantidos com a página fechada ou aparelho suspenso. Eventos importados do Google são copiados localmente; alterações posteriores não são sincronizadas automaticamente.
+## Supabase
+Projeto separado: `yikrwqliyeipaimcdibx`, região São Paulo.
+A tabela `public.app_items` usa Row Level Security para restringir registros ao usuário autenticado. A tabela foi adicionada à publicação `supabase_realtime`.
+Configure em Authentication > URL Configuration o site URL e redirect URL:
+`https://lopeslaurenio-wq.github.io/agenda-inteligente/**`.
+Use somente a chave publicável/anon no frontend; nunca exponha `service_role`.
+
+## Google Calendar
+A Google Calendar API precisa estar ativada no projeto Google Cloud. O OAuth Client ID usado no app é uma credencial pública de navegador; não colocar Client Secret no frontend.
+Configure a origem JavaScript autorizada:
+`https://lopeslaurenio-wq.github.io`.
+Mantenha o app em Testing e adicione a conta Google que fará o teste como test user. A autorização é concedida pelo próprio usuário no botão “Conectar Google”. O token OAuth atual permanece em memória da sessão do navegador e pode exigir reconexão após recarregar/expirar.
+A sincronização do calendário é acionada pelo usuário; não há sincronização bidirecional contínua em background nem tratamento automático de exclusões feitas diretamente no Google.
+
+## Limitações importantes
+- Alarmes e lembretes do navegador exigem que o app esteja aberto/ativo; navegadores e sistemas móveis podem suspender temporizadores. Não há garantia de disparo com o navegador fechado ou aparelho desligado.
+- A sincronização Supabase exige login no mesmo e-mail em cada aparelho. A sincronização local/nuvem depende de conexão de internet.
+- O app não é um aplicativo nativo e não oferece notificações push de servidor.
+- Recursos gratuitos estão sujeitos aos limites/cotas dos respectivos provedores.
